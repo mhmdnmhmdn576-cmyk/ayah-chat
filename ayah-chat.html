@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>اياه شات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night: #0D1912;
+    --panel: #142219;
+    --panel-2: #1B2E20;
+    --moon: #2FBF5E;
+    --dune: #1E7F3E;
+    --bubble-mine: #2FBF5E;
+    --bubble-theirs: #1B2E20;
+    --ink: #F2FBF4;
+    --muted: #7FA98C;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; padding:0; height:100%;
+    background:
+      radial-gradient(60% 40% at 85% 8%, rgba(47,191,94,0.14), transparent 60%),
+      radial-gradient(80% 60% at 10% 0%, rgba(30,127,62,0.16), transparent 55%),
+      var(--night);
+    color:var(--ink);
+    font-family:'Cairo', system-ui, sans-serif;
+    overscroll-behavior:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .hidden{display:none !important;}
+
+  /* ---------- Join screen ---------- */
+  #joinScreen{
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:28px;
+    text-align:center;
+  }
+  .moon-mark{
+    width:64px; height:64px;
+    border-radius:50%;
+    background:var(--moon);
+    box-shadow:
+      -18px 4px 0 -4px var(--night),
+      0 0 40px rgba(255,180,84,0.35);
+    margin-bottom:18px;
+  }
+  #joinScreen h1{
+    font-size:30px;
+    font-weight:900;
+    margin:0 0 6px;
+    letter-spacing:.5px;
+  }
+  #joinScreen p.tag{
+    color:var(--muted);
+    font-size:14px;
+    margin:0 0 34px;
+  }
+  .field{
+    width:100%; max-width:340px;
+    text-align:right;
+    margin-bottom:14px;
+  }
+  .field label{
+    display:block;
+    font-size:12.5px;
+    color:var(--muted);
+    margin-bottom:6px;
+    font-weight:700;
+  }
+  .field input{
+    width:100%;
+    background:var(--panel);
+    border:1.5px solid rgba(255,255,255,.08);
+    border-radius:14px;
+    padding:14px 16px;
+    color:var(--ink);
+    font-family:inherit;
+    font-size:16px;
+    outline:none;
+  }
+  .field input:focus{
+    border-color:var(--dune);
+  }
+  .field .hint{
+    font-size:11px;
+    color:var(--muted);
+    margin-top:6px;
+  }
+  #joinBtn{
+    width:100%; max-width:340px;
+    margin-top:10px;
+    border:none;
+    border-radius:14px;
+    padding:15px;
+    font-family:inherit;
+    font-weight:900;
+    font-size:16px;
+    background:linear-gradient(90deg, var(--dune), #9AA0FF);
+    color:#0E0F1C;
+    cursor:pointer;
+  }
+  #joinBtn:active{transform:scale(.98);}
+
+  /* ---------- Not configured screen ---------- */
+  #notConfiguredScreen{
+    height:100%;
+    display:flex; align-items:center; justify-content:center;
+    padding:28px;
+  }
+  #notConfiguredScreen .box{
+    max-width:380px;
+    text-align:center;
+  }
+  #notConfiguredScreen h2{
+    font-size:20px; margin-bottom:10px;
+  }
+  #notConfiguredScreen p{
+    color:var(--muted);
+    font-size:14px;
+    line-height:1.9;
+  }
+  #notConfiguredScreen code{
+    background:var(--panel);
+    padding:2px 8px;
+    border-radius:6px;
+    font-size:12px;
+    color:var(--moon);
+  }
+
+  /* ---------- Chat screen ---------- */
+  #chatScreen{
+    height:100%;
+    display:flex;
+    flex-direction:column;
+  }
+  #chatHeader{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px 16px calc(14px + env(safe-area-inset-top)/2);
+    background:var(--panel);
+    border-bottom:1px solid rgba(255,255,255,.06);
+  }
+  #chatHeader .info{
+    display:flex; align-items:center; gap:10px;
+  }
+  #chatHeader .dot{
+    width:36px; height:36px; border-radius:50%;
+    background:linear-gradient(135deg, var(--moon), var(--dune));
+    display:flex; align-items:center; justify-content:center;
+    font-weight:900; color:#0E0F1C; font-size:15px;
+  }
+  #chatHeader .titles{ text-align:right; }
+  #chatHeader .titles .rname{ font-weight:800; font-size:15px; }
+  #chatHeader .titles .rsub{ font-size:11px; color:var(--muted); }
+  #leaveBtn{
+    background:none; border:none; color:var(--muted);
+    font-family:inherit; font-size:13px; font-weight:700;
+    cursor:pointer; padding:6px 10px;
+  }
+
+  #messages{
+    flex:1;
+    overflow-y:auto;
+    padding:16px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .msg-row{ display:flex; width:100%; }
+  .msg-row.mine{ justify-content:flex-start; }
+  .msg-row.theirs{ justify-content:flex-end; }
+  .bubble{
+    max-width:76%;
+    padding:10px 14px;
+    border-radius:16px;
+    font-size:14.5px;
+    line-height:1.6;
+    word-break:break-word;
+  }
+  .msg-row.mine .bubble{
+    background:var(--bubble-mine);
+    color:#0E0F1C;
+    border-bottom-left-radius:4px;
+  }
+  .msg-row.theirs .bubble{
+    background:var(--bubble-theirs);
+    color:var(--ink);
+    border-bottom-right-radius:4px;
+  }
+  .sender-name{
+    font-size:11px;
+    font-weight:800;
+    color:var(--moon);
+    margin-bottom:3px;
+  }
+
+  #inputBar{
+    display:flex;
+    gap:8px;
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    background:var(--panel);
+    border-top:1px solid rgba(255,255,255,.06);
+  }
+  #textInput{
+    flex:1;
+    background:var(--panel-2);
+    border:none;
+    border-radius:22px;
+    padding:12px 16px;
+    color:var(--ink);
+    font-family:inherit;
+    font-size:15px;
+    outline:none;
+  }
+  #sendBtn{
+    width:46px; height:46px;
+    border-radius:50%;
+    border:none;
+    background:linear-gradient(135deg, var(--moon), var(--dune));
+    color:#0E0F1C;
+    font-size:18px;
+    cursor:pointer;
+    flex-shrink:0;
+  }
+  #sendBtn:active{transform:scale(.94);}
+</style>
+</head>
+<body>
+
+<div id="notConfiguredScreen" class="hidden">
+  <div class="box">
+    <h2>ناقص إعداد بسيط ⚙️</h2>
+    <p>
+      التطبيق جاهز، بس لسا ما وصلناه بقاعدة بيانات Firebase (عشان الرسائل توصل فعليًا بين الأجهزة).<br><br>
+      افتح ملف الكود ودور على السطر اللي فيه <code>firebaseConfig</code> واستبدل القيم بالقيم اللي تاخذها من لوحة تحكم Firebase الخاصة فيك.
+    </p>
+  </div>
+</div>
+
+<div id="joinScreen">
+  <div class="moon-mark"></div>
+  <h1>اياه شات</h1>
+  <p class="tag">دردشتك الخاصة مع أصدقائك</p>
+
+  <div class="field">
+    <label>اسمك</label>
+    <input id="nameInput" type="text" placeholder="مثال: أحمد" maxlength="20">
+  </div>
+
+  <div class="field">
+    <label>كود الغرفة</label>
+    <input id="roomInput" type="text" placeholder="اختر أي كلمة وشاركها مع صديقك" maxlength="30">
+    <div class="hint">أول شخص يكتب هذا الكود ينشئ الغرفة، وأي شخص يكتب نفس الكود ينضم لها.</div>
+  </div>
+
+  <button id="joinBtn">ابدأ الدردشة</button>
+</div>
+
+<div id="chatScreen" class="hidden">
+  <div id="chatHeader">
+    <div class="info">
+      <div class="dot">💬</div>
+      <div class="titles">
+        <div class="rname" id="roomLabel">الغرفة</div>
+        <div class="rsub">دردشة مباشرة</div>
+      </div>
+    </div>
+    <button id="leaveBtn">خروج</button>
+  </div>
+
+  <div id="messages"></div>
+
+  <div id="inputBar">
+    <input id="textInput" type="text" placeholder="اكتب رسالة...">
+    <button id="sendBtn">➤</button>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+"use strict";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC9rh2-gkTdS9a_c8FPBZxipKq2Mcp8oIk",
+  authDomain: "ayah-chat.firebaseapp.com",
+  projectId: "ayah-chat",
+  storageBucket: "ayah-chat.firebasestorage.app",
+  messagingSenderId: "811692595692",
+  appId: "1:811692595692:web:e0b6d696d67223b16108c9"
+};
+
+let db = null;
+let configured = false;
+try {
+  if (firebaseConfig.apiKey && firebaseConfig.apiKey.indexOf('FIREBASE_') !== 0) {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.firestore();
+    configured = true;
+  }
+} catch (e) {
+  configured = false;
+}
+
+const joinScreen = document.getElementById('joinScreen');
+const chatScreen = document.getElementById('chatScreen');
+const notConfiguredScreen = document.getElementById('notConfiguredScreen');
+const nameInput = document.getElementById('nameInput');
+const roomInput = document.getElementById('roomInput');
+const joinBtn = document.getElementById('joinBtn');
+const messagesEl = document.getElementById('messages');
+const textInput = document.getElementById('textInput');
+const sendBtn = document.getElementById('sendBtn');
+const roomLabel = document.getElementById('roomLabel');
+const leaveBtn = document.getElementById('leaveBtn');
+
+function getClientId(){
+  let id = localStorage.getItem('chat_client_id');
+  if (!id){
+    id = 'u-' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    localStorage.setItem('chat_client_id', id);
+  }
+  return id;
+}
+
+const clientId = getClientId();
+let unsubscribe = null;
+let currentRoom = null;
+let currentName = null;
+
+function showJoin(){
+  joinScreen.classList.remove('hidden');
+  chatScreen.classList.add('hidden');
+}
+function showChat(){
+  joinScreen.classList.add('hidden');
+  chatScreen.classList.remove('hidden');
+}
+
+function renderMessage(msg){
+  const wrap = document.createElement('div');
+  wrap.className = 'msg-row ' + (msg.senderId === clientId ? 'mine' : 'theirs');
+
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+
+  if (msg.senderId !== clientId){
+    const nameEl = document.createElement('div');
+    nameEl.className = 'sender-name';
+    nameEl.textContent = msg.name || 'مجهول';
+    bubble.appendChild(nameEl);
+  }
+
+  const textEl = document.createElement('div');
+  textEl.className = 'msg-text';
+  textEl.textContent = msg.text || '';
+  bubble.appendChild(textEl);
+
+  wrap.appendChild(bubble);
+  return wrap;
+}
+
+function attachRoomListener(room){
+  if (unsubscribe) { unsubscribe(); unsubscribe = null; }
+  messagesEl.innerHTML = '';
+  unsubscribe = db.collection('rooms').doc(room).collection('messages')
+    .orderBy('ts', 'asc')
+    .limitToLast(200)
+    .onSnapshot(function(snapshot){
+      messagesEl.innerHTML = '';
+      snapshot.forEach(function(doc){
+        const msg = doc.data();
+        messagesEl.appendChild(renderMessage(msg));
+      });
+      messagesEl.scrollTop = messagesEl.scrollHeight + 9999;
+    }, function(err){
+      console.error(err);
+    });
+}
+
+function joinRoom(){
+  const name = nameInput.value.trim();
+  const room = roomInput.value.trim();
+  if (!name || !room) return;
+  currentName = name;
+  currentRoom = room;
+  localStorage.setItem('chat_name', name);
+  localStorage.setItem('chat_room', room);
+  roomLabel.textContent = room;
+  showChat();
+  attachRoomListener(room);
+}
+
+function sendMessage(){
+  const text = textInput.value.trim();
+  if (!text || !currentRoom) return;
+  textInput.value = '';
+  db.collection('rooms').doc(currentRoom).collection('messages').add({
+    name: currentName,
+    text: text,
+    senderId: clientId,
+    ts: firebase.firestore.FieldValue.serverTimestamp()
+  }).catch(function(err){ console.error(err); });
+}
+
+joinBtn.addEventListener('click', joinRoom);
+sendBtn.addEventListener('click', sendMessage);
+textInput.addEventListener('keydown', function(e){
+  if (e.key === 'Enter'){ sendMessage(); }
+});
+leaveBtn.addEventListener('click', function(){
+  if (unsubscribe) { unsubscribe(); unsubscribe = null; }
+  showJoin();
+});
+
+if (!configured){
+  joinScreen.classList.add('hidden');
+  chatScreen.classList.add('hidden');
+  notConfiguredScreen.classList.remove('hidden');
+} else {
+  const savedName = localStorage.getItem('chat_name');
+  const savedRoom = localStorage.getItem('chat_room');
+  if (savedName) nameInput.value = savedName;
+  if (savedRoom) roomInput.value = savedRoom;
+}
+
+})();
+</script>
+</body>
+</html>
